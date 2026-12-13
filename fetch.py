@@ -87,14 +87,20 @@ if ids:
                           "p3": old.get("p3"), "p1": old.get("p1"), "hd": old.get("hd", 0)}
             ok += 1
         missing = set(ids) - {c["id"] for c in got}
-        if missing: print("coingecko missing ids:", missing)
+        if missing:
+            print("coingecko missing ids:", missing)
+            for mid in missing:
+                try:
+                    sr = s.get(f"{CG}/search", params={"query": mid.split("-")[0]}, timeout=20).json()
+                    print("  candidates:", [(c["id"], c["symbol"], c["name"]) for c in sr.get("coins", [])[:6]])
+                except Exception as e:
+                    print("  search fail", repr(e)[:100])
     except Exception as e:
         fail += 1; print("coingecko fail", repr(e)[:200])
-    for cid in ids:  # daily history, paced for the free rate limit
-        if cid not in q or not need_hist(cid):
-            continue
+    todo = [c for c in ids if c in q and need_hist(c)][:3]  # free tier: a few per run
+    for cid in todo:
         try:
-            time.sleep(7)
+            time.sleep(15)
             h = s.get(f"{CG}/coins/{cid}/market_chart",
                       params={"vs_currency": "usd", "days": "365", "interval": "daily"}, timeout=30)
             h.raise_for_status()
