@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세계 자산 가격</title>
+<meta name="claude:search" content="세계 주가지수, 개별주식, 원자재, 암호화폐 가격을 한 화면에 모아 보여주는 시세 리스트. 현재가와 일간 변동, 3개월·1년 전 대비 변동, 업데이트 시간, 거래소 개장 상태를 촘촘한 표로 보여 준다. Investing.com 같은 시세표 스타일.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#181c21,#e8eaed);--mute:light-dark(#5b636e,#9aa3ad);--line:light-dark(#e6e9ec,#262a31);--row:light-dark(#f6f7f9,#161920);--head:#1f2329;--acc:#f5b400;--up:light-dark(#0a8f3c,#34c46a);--dn:light-dark(#d7262f,#ff5a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff}
+.wrap{max-width:1680px;margin:0 auto;padding:0 12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 0}
+h1{margin:0;font-size:22px;line-height:1.05;font-weight:700}
+h1 b{color:var(--acc)}
+.upd{color:#cfd5db;font-size:13px}
+.mk{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.mk span{display:flex;align-items:center;gap:5px;background:#2b3038;border-radius:4px;padding:3px 7px;font-size:12px;white-space:nowrap}
+.mk i,.st{width:7px;height:7px;border-radius:50%;background:#6b737d;display:inline-block;flex:none}
+.mk .on i{background:#3ddc6f}
+input{height:30px;font:13px inherit;font-family:inherit;padding:0 10px;border:1px solid #3a404a;border-radius:4px;background:#2b3038;color:#fff;width:180px}
+input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.note{margin:8px 0 0;padding:6px 10px;border-radius:4px;background:light-dark(#fff6d6,#2a2410)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 18px;padding:8px 0 16px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1400px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.c1{grid-column:1;grid-row:1}.c4{grid-column:1;grid-row:2}.c2{grid-column:2;grid-row:1/3}.c3{grid-column:3;grid-row:1/3}}
+section{align-self:start}
+h2{font-size:14px;margin:6px 0 2px;padding:4px 6px;background:var(--head);color:#fff;border-radius:3px;display:flex;justify-content:space-between}
+h2 small{font-weight:400;color:#b9c0c8}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:600;color:var(--mute);text-align:right;padding:3px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:3px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr:nth-child(even){background:var(--row)}
+tbody tr:hover{background:light-dark(#eef4ff,#1c2230)}
+td.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:0;width:34%}
+td.nm small{font-weight:400;color:var(--mute);margin-left:4px}
+td.px{font-weight:600}
+td.tm{color:var(--mute);font-size:12px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.st{background:var(--dn)}.st.on{background:var(--up)}
+.fu{animation:fu 1.2s}.fd{animation:fd 1.2s}
+@keyframes fu{from{background:#0a8f3c40}}@keyframes fd{from{background:#d7262f40}}
+@media(prefers-reduced-motion:reduce){.fu,.fd{animation:none}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:12px;padding:10px 0 24px}
+@media(max-width:600px){td.tm,th.tm{display:none}.mk{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>세계 자산 <b>가격</b></h1><span class="upd" id="upd">불러오는 중</span>
+<input id="q" type="search" placeholder="검색" aria-label="이름이나 티커 검색">
+<div class="mk" id="mk" aria-label="거래소 개장 상태"></div></div>
+</div></header>
+<main class="wrap">
+<p class="note" id="note" hidden>디자인 확인용 샘플 가격입니다. 실제 시세가 아닙니다.</p>
+<div class="grid" id="out"></div>
+</main>
+<footer><div class="wrap">시간은 모두 한국 시간(KST). 일간%는 전일 종가 대비(암호화폐는 24시간), 3개월·1년은 그 시점 종가 대비 변동률이며 마우스를 올리면 당시 가격이 보입니다. 장이 닫힌 자산은 마지막 종가. 거래소 휴장일은 반영하지 않습니다. 데이터: Yahoo Finance, CoinGecko.</div></footer>
+<script>
+{
+const MK={
+ KRX:{n:'한국',z:'Asia/Seoul',s:[[540,930]]},
+ SSE:{n:'상해',z:'Asia/Shanghai',s:[[570,690],[780,900]]},
+ TSE:{n:'도쿄',z:'Asia/Tokyo',s:[[540,690],[750,930]]},
+ HKEX:{n:'홍콩',z:'Asia/Hong_Kong',s:[[570,720],[780,960]]},
+ BIST:{n:'터키',z:'Europe/Istanbul',s:[[600,1080]]},
+ LSE:{n:'런던',z:'Europe/London',s:[[480,990]]},
+ EU:{n:'유럽',z:'Europe/Berlin',s:[[540,1050]]},
+ SIX:{n:'스위스',z:'Europe/Zurich',s:[[540,1040]]},
+ B3:{n:'브라질',z:'America/Sao_Paulo',s:[[600,1020]]},
+ US:{n:'미국',z:'America/New_York',s:[[570,960]]},
+ CME:{n:'선물',z:'America/Chicago',fut:1},
+ LME:{n:'런던금속',z:'Europe/London',s:[[60,1140]]},
+ CRY:{n:'코인',all:1}
+};
+const BAR=['KRX','TSE','SSE','HKEX','EU','LSE','SIX','BIST','US','B3','CME','CRY'];
+const SEC=[['idx','주가지수'],['stk','개별주식'],['cmd','원자재'],['cry','암호화폐']];
+// [섹터, 이름, 티커/단위, 데이터심볼, 거래소, 통화, 샘플가] — 저장소에서는 assets.json이 이 목록을 대신합니다
+let A=[
+['idx','코스피','KOSPI','^KS11','KRX','',4100],['idx','코스닥','KOSDAQ','^KQ11','KRX','',900],
+['idx','다우존스','DJIA','^DJI','US','',47000],['idx','나스닥 종합','IXIC','^IXIC','US','',23000],
+['idx','상해종합','SSEC','000001.SS','SSE','',3900],['idx','닛케이 225','N225','^N225','TSE','',50000],
+['idx','항셍','HSI','^HSI','HKEX','',26000],['idx','브라질 보베스파','IBOV','^BVSP','B3','',155000],
+['idx','독일 DAX','DAX','^GDAXI','EU','',24000],['idx','영국 FTSE 100','FTSE','^FTSE','LSE','',9700],
+['idx','프랑스 CAC 40','CAC','^FCHI','EU','',8100],['idx','네덜란드 AEX','AEX','^AEX','EU','',950],
+['idx','스페인 IBEX 35','IBEX','^IBEX','EU','',16500],['idx','이탈리아 FTSE MIB','FTMIB','FTSEMIB.MI','EU','',43000],
+['idx','스위스 SMI','SMI','^SSMI','SIX','',12800],['idx','터키 BIST 100','XU100','XU100.IS','BIST','',11000],
+['stk','테슬라','TSLA','TSLA','US','$',430],['stk','스페이스X','SPCX','SPCX','US','$',160],
+['stk','로켓랩','RKLB','RKLB','US','$',55],['stk','파이어플라이 에어로스페이스','FLY','FLY','US','$',30],
+['stk','부즈 앨런 해밀턴','BAH','BAH','US','$',90],['stk','앤트로픽','ANT','ANT','US','$',0],
+['stk','블룸 에너지','BE','BE','US','$',110],['stk','아이렌','IREN','IREN','US','$',40],
+['stk','마라 홀딩스','MARA','MARA','US','$',15],['stk','화이자','PFE','PFE','US','$',25],
+['stk','일라이 릴리','LLY','LLY','US','$',1000],['stk','유니티','U','U','US','$',40],
+['stk','팔란티어','PLTR','PLTR','US','$',180],['stk','아이온큐','IONQ','IONQ','US','$',50],
+['stk','애플','AAPL','AAPL','US','$',275],['stk','알파벳 A','GOOGL','GOOGL','US','$',310],
+['stk','아마존','AMZN','AMZN','US','$',230],['stk','마이크로소프트','MSFT','MSFT','US','$',480],
+['stk','메타','META','META','US','$',650],['stk','넥스트에라 에너지','NEE','NEE','US','$',82],
+['stk','앱셀레라','ABCL','ABCL','US','$',4],['stk','리커전','RXRX','RXRX','US','$',5],
+['stk','나이키','NKE','NKE','US','$',65],['stk','디지털 리얼티','DLR','DLR','US','$',160],
+['stk','리얼티 인컴','O','O','US','$',57],['stk','에센셜 프로퍼티스','EPRT','EPRT','US','$',31],
+['stk','오메가 헬스케어','OHI','OHI','US','$',42],['stk','존슨앤드존슨','JNJ','JNJ','US','$',205],
+['stk','3M','MMM','MMM','US','$',170],['stk','P&G','PG','PG','US','$',148],
+['stk','코카콜라','KO','KO','US','$',70],['stk','머크','MRK','MRK','US','$',100],
+['stk','윌리엄스','WMB','WMB','US','$',60],
+['cmd','금','온스','GC=F','CME','$',4200],['cmd','은','온스','SI=F','CME','$',58],
+['cmd','구리','파운드','HG=F','CME','$',5.3],['cmd','WTI유','배럴','CL=F','CME','$',59],
+['cmd','브렌트유','배럴','BZ=F','CME','$',63],['cmd','천연가스','MMBtu','NG=F','CME','$',4.6],
+['cmd','미국 소맥','부셸(¢)','ZW=F','CME','',540],['cmd','미국 옥수수','부셸(¢)','ZC=F','CME','',440],
+['cmd','미국 설탕 No.11','파운드(¢)','SB=F','CME','',15],['cmd','미국 코코아','톤','CC=F','CME','$',5600],
+['cmd','백금','온스','PL=F','CME','$',1650],['cmd','알루미늄','톤','ALI=F','CME','$',2850],
+['cmd','아연','톤','','LME','$',3100],['cmd','니켈','톤','','LME','$',14800],
+['cmd','납','톤','','LME','$',2000],['cmd','생우','파운드(¢)','LE=F','CME','',225],
+['cmd','돈육','파운드(¢)','HE=F','CME','',82],
+['cry','비트코인','BTC','bitcoin','CRY','$',92000],['cry','이더리움','ETH','ethereum','CRY','$',3200],
+['cry','BNB','BNB','binancecoin','CRY','$',900],['cry','리플','XRP','ripple','CRY','$',2.1],
+['cry','솔라나','SOL','solana','CRY','$',140],['cry','하이퍼리퀴드','HYPE','hyperliquid','CRY','$',30],
+['cry','지캐시','ZEC','zcash','CRY','$',420],['cry','니어','NEAR','near','CRY','$',1.9],
+['cry','비트텐서','TAO','bittensor','CRY','$',290],['cry','에테나','ENA','ethena','CRY','$',0.27],
+['cry','라이터','LIT','lighter','CRY','$',2.5],['cry','임파서블 클라우드 네트워크','ICNT','impossible-cloud-network-token','CRY','$',0.3],
+['cry','에테르','ATH','aethir','CRY','$',0.03],['cry','탈러스','US','talus-2','CRY','$',0.02]
+];
+const fz={};
+function local(z,d){const f=fz[z]||(fz[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}));
+ const p=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));
+ return{w:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:(+p.hour)*60+(+p.minute)}}
+function isOpen(k,d=new Date()){const M=MK[k];if(!M)return false;if(M.all)return true;const t=local(M.z,d);
+ if(M.fut){if(t.w===6)return false;if(t.w===0)return t.m>=1020;if(t.w===5)return t.m<960;return t.m<960||t.m>=1020}
+ if(t.w<1||t.w>5)return false;return M.s.some(([a,b])=>t.m>=a&&t.m<b)}
+const kst=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const kd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit'});
+const kt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const tstr=t=>{const today=kd.format(Date.now()),d=kd.format(t);return(d===today?'':d.replace('-','/')+' ')+kt.format(t)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function drawBar(){document.getElementById('mk').innerHTML=BAR.map(k=>`<span class="${isOpen(k)?'on':''}"><i></i>${MK[k].n}</span>`).join('')}
+
+let Q={},UPD=null,SAMPLE=false,prev={};
+function rnd(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return()=>{h=(h*1103515245+12345)|0;return((h>>>0)%10000)/10000}}
+function sample(){SAMPLE=true;const now=Date.now();
+ for(const a of A){if(!a[6]||!a[3])continue;const r=rnd(a[2]),v=a[0]==='cry'?3:1,cp=(r()-.48)*3*v,p=a[6]*(1+cp/100);
+  Q[a[3]]={p,c:p-a[6],cp,p3:p/(1+(r()-.4)*.3*v),p1:p/(1+(r()-.35)*.6*v),t:now-r()*36e5}}
+ UPD=now}
+async function load(){
+ try{const r=await fetch('assets.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j.assets))A=j.assets}}catch(e){}
+ try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prev=Q;Q=j.q||{};UPD=Date.parse(j.updated);SAMPLE=false}catch(e){if(!UPD)sample()}
+ render()}
+const fmt=(v,d)=>v==null||!isFinite(v)?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dig=p=>p>=1?2:p>=.01?4:6;
+const pct=(p,b,d)=>{if(p==null||!b)return'<td>—</td>';const v=(p/b-1)*100;return`<td class="${v>0?'up':v<0?'dn':''}" title="당시 가격 ${fmt(b,d)}">${v>0?'+':''}${fmt(v,1)}%</td>`};
+function render(){
+ document.getElementById('note').hidden=!SAMPLE;
+ document.getElementById('upd').textContent=UPD?'업데이트 '+kst.format(UPD)+' KST':'';
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ document.getElementById('out').innerHTML=SEC.map(([k,n],i)=>{
+  const rows=A.filter(a=>a[0]===k&&(!q||(a[1]+a[2]+a[3]).toLowerCase().includes(q)));if(!rows.length)return'';
+  return`<section class="c${i+1}"><h2>${n}<small>${rows.length}</small></h2><table><thead><tr><th>이름</th><th>현재가</th><th>일간</th><th>3개월</th><th>1년</th><th class="tm">업데이트</th><th></th></tr></thead><tbody>${rows.map(a=>{
+   const x=(a[3]&&Q[a[3]])||{},o=isOpen(a[4]),d=dig(x.p||1),pv=prev[a[3]],cl=x.cp>0?'up':x.cp<0?'dn':'';
+   const fl=pv&&x.p!==pv.p?(x.p>pv.p?'fu':'fd'):'';
+   return`<tr><td class="nm" title="${esc(a[1])} ${esc(a[2])}">${esc(a[1])}<small>${esc(a[2])}</small></td><td class="px ${fl}">${fmt(x.p,d)}</td><td class="${cl}">${x.cp==null?'—':(x.cp>0?'+':'')+fmt(x.cp,2)+'%'}</td>${pct(x.p,x.p3,d)}${pct(x.p,x.p1,d)}<td class="tm">${x.t?tstr(x.t):'—'}</td><td><i class="st ${o?'on':''}" title="${o?'개장':'마감'}"></i></td></tr>`}).join('')}</tbody></table></section>`}).join('')||'<p>검색 결과가 없습니다.</p>';
+}
+document.getElementById('q').addEventListener('input',render);
+drawBar();setInterval(drawBar,60000);
+load();setInterval(load,5*60000);
+}
+</script>
+</body>
+</html>
