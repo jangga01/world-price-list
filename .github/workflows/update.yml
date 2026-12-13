@@ -33,3 +33,19 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+  # Fallback while GitHub's own schedule is unreliable: wait, then start the next run.
+  # Skipped if another run is already queued, so only one chain stays alive.
+  next:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: sleep 780
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          busy=$(gh api "repos/$REPO/actions/workflows/update.yml/runs?status=queued" --jq '.total_count')
+          if [ "$busy" = "0" ]; then gh workflow run update.yml -R "$REPO" --ref main; else echo "run already queued"; fi
