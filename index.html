@@ -153,7 +153,7 @@ const dig=p=>p>=1?2:p>=.01?4:6;
 const pct=(p,b,d)=>{if(p==null||!b)return'<td>—</td>';const v=(p/b-1)*100;return`<td class="${v>0?'up':v<0?'dn':''}" title="당시 가격 ${fmt(b,d)}">${v>0?'+':''}${fmt(v,1)}%</td>`};
 function render(){
  document.getElementById('note').hidden=!SAMPLE;
- document.getElementById('upd').textContent=UPD?'업데이트 '+kst.format(UPD)+' KST':'';
+ document.getElementById('upd').textContent=UPD?'업데이트 '+kst.format(UPD)+' KST (업데이트 간격: 15분)':'';
  const q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('out').innerHTML=SEC.map(([k,n],i)=>{
   const rows=A.filter(a=>a[0]===k&&(!q||(a[1]+a[2]+a[3]).toLowerCase().includes(q)));if(!rows.length)return'';
