@@ -145,8 +145,8 @@ function sample(){SAMPLE=true;const now=Date.now();
   Q[a[3]]={p,c:p-a[6],cp,p3:p/(1+(r()-.4)*.3*v),p1:p/(1+(r()-.35)*.6*v),t:now-r()*36e5}}
  UPD=now}
 async function load(){
- try{const r=await fetch('assets.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j.assets))A=j.assets}}catch(e){}
- try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prev=Q;Q=j.q||{};UPD=Date.parse(j.updated);SAMPLE=false}catch(e){if(!UPD)sample()}
+ try{const r=await fetch('assets.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j.assets))A=j.assets}}catch(e){}
+ try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();prev=Q;Q=j.q||{};UPD=Date.parse(j.updated);SAMPLE=false}catch(e){if(!UPD)sample()}
  render()}
 const fmt=(v,d)=>v==null||!isFinite(v)?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const dig=p=>p>=1?2:p>=.01?4:6;
@@ -164,7 +164,8 @@ function render(){
 }
 document.getElementById('q').addEventListener('input',render);
 drawBar();setInterval(drawBar,60000);
-load();setInterval(load,5*60000);
+load();setInterval(load,2*60000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)load()});addEventListener('focus',load);
 }
 </script>
 </body>
