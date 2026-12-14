@@ -17,6 +17,8 @@
   ["idx", "이탈리아 FTSE MIB", "FTMIB", "FTSEMIB.MI", "EU", ""],
   ["idx", "스위스 SMI", "SMI", "^SSMI", "SIX", ""],
   ["idx", "터키 BIST 100", "XU100", "XU100.IS", "BIST", ""],
+  ["stk", "삼성전자", "005930", "005930.KS", "KRX", "₩"],
+  ["stk", "SK하이닉스", "000660", "000660.KS", "KRX", "₩"],
   ["stk", "테슬라", "TSLA", "TSLA", "US", "$"],
   ["stk", "스페이스X", "SPCX", "SPCX", "US", "$"],
   ["stk", "로켓랩", "RKLB", "RKLB", "US", "$"],

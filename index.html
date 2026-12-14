@@ -90,6 +90,7 @@ let A=[
 ['idx','프랑스 CAC 40','CAC','^FCHI','EU','',8100],['idx','네덜란드 AEX','AEX','^AEX','EU','',950],
 ['idx','스페인 IBEX 35','IBEX','^IBEX','EU','',16500],['idx','이탈리아 FTSE MIB','FTMIB','FTSEMIB.MI','EU','',43000],
 ['idx','스위스 SMI','SMI','^SSMI','SIX','',12800],['idx','터키 BIST 100','XU100','XU100.IS','BIST','',11000],
+['stk','삼성전자','005930','005930.KS','KRX','₩',100000],['stk','SK하이닉스','000660','000660.KS','KRX','₩',550000],
 ['stk','테슬라','TSLA','TSLA','US','$',430],['stk','스페이스X','SPCX','SPCX','US','$',160],
 ['stk','로켓랩','RKLB','RKLB','US','$',55],['stk','파이어플라이 에어로스페이스','FLY','FLY','US','$',30],
 ['stk','부즈 앨런 해밀턴','BAH','BAH','US','$',90],['stk','앤트로픽','ANT','ANT','US','$',0],
@@ -158,7 +159,7 @@ function render(){
  document.getElementById('out').innerHTML=SEC.map(([k,n],i)=>{
   const rows=A.filter(a=>a[0]===k&&(!q||(a[1]+a[2]+a[3]).toLowerCase().includes(q)));if(!rows.length)return'';
   return`<section class="c${i+1}"><h2>${n}<small>${rows.length}</small></h2><table><thead><tr><th>이름</th><th>현재가</th><th>일간</th><th>3개월</th><th>1년</th><th class="tm">업데이트</th><th></th></tr></thead><tbody>${rows.map(a=>{
-   const x=(a[3]&&Q[a[3]])||{},o=isOpen(a[4]),d=dig(x.p||1),pv=prev[a[3]],cl=x.cp>0?'up':x.cp<0?'dn':'';
+   const x=(a[3]&&Q[a[3]])||{},o=isOpen(a[4]),d=a[5]==='₩'?0:dig(x.p||1),pv=prev[a[3]],cl=x.cp>0?'up':x.cp<0?'dn':'';
    const fl=pv&&x.p!==pv.p?(x.p>pv.p?'fu':'fd'):'';
    return`<tr><td class="nm" title="${esc(a[1])} ${esc(a[2])}">${esc(a[1])}<small>${esc(a[2])}</small></td><td class="px ${fl}">${fmt(x.p,d)}</td><td class="${cl}">${x.cp==null?'—':(x.cp>0?'+':'')+fmt(x.cp,2)+'%'}</td>${pct(x.p,x.p3,d)}${pct(x.p,x.p1,d)}<td class="tm">${x.t?tstr(x.t):'—'}</td><td><i class="st ${o?'on':''}" title="${o?'개장':'마감'}"></i></td></tr>`}).join('')}</tbody></table></section>`}).join('')||'<p>검색 결과가 없습니다.</p>';
 }
